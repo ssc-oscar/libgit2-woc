@@ -23,7 +23,7 @@ Usage:
     --list         after indexing, list the new object oids+types+sizes
 Prints a one-line summary: wants/haves/pack-bytes/new-objects.
 """
-import sys, os, argparse, subprocess, tempfile, urllib.request, urllib.error, base64, urllib.parse, random
+import sys, os, argparse, subprocess, tempfile, urllib.request, urllib.error, base64, urllib.parse, random, gzip
 
 # ---- WoC P2tips helpers ------------------------------------------------------
 def repo_to_url(repo):
@@ -95,7 +95,7 @@ def _gh_token():
     _TOKEN = random.choice(toks) if toks else ""
     return _TOKEN or None
 
-def _req(url, data=None, ctype=None):
+def _req(url, data=None, ctype=None, cencoding=None):
     clean, userinfo = _split_auth(url)
     # centralized auth: if no explicit creds and this is github.com, inject a pooled token
     if (not userinfo or userinfo == "a:a") and urllib.parse.urlsplit(clean).netloc.endswith("github.com"):
@@ -106,6 +106,8 @@ def _req(url, data=None, ctype=None):
     if data is not None:
         headers["Content-Type"] = ctype
         headers["Accept"] = "application/x-git-upload-pack-result"
+        if cencoding:
+            headers["Content-Encoding"] = cencoding
     # 'a:a' is the WoC pipeline's dummy anonymous marker; real Basic auth of it
     # makes googlesource 400. Send auth only for genuine credentials.
     if userinfo and userinfo != "a:a":
@@ -132,8 +134,24 @@ def discover(url):
 
 def post(url, body):
     u = url.rstrip("/") + "/git-upload-pack"
-    return urllib.request.urlopen(_req(u, data=body,
-        ctype="application/x-git-upload-pack-request"), timeout=600)
+    CT = "application/x-git-upload-pack-request"
+    # gzip the request body for large RPCs, exactly as stock git does for
+    # buffered smart-HTTP requests. Repos with many refs (notably forks of
+    # popular projects, which inherit hundreds of branches) produce a big
+    # want-list, and some forge front-ends reject the oversized POST: e.g.
+    # gitlab.gnome.org's openresty answers HTTP 400 "Request Header Or Cookie
+    # Too Large" for a ~7KB uncompressed upload-pack request (a 142-ref fork),
+    # while the SAME request gzipped to ~1KB succeeds. The filter (tree:0) is
+    # irrelevant -- the trigger is raw request size. upload-pack accepts gzipped
+    # request bodies on every major forge (GitHub/GitLab/gitea/Bitbucket).
+    if len(body) > 1024:
+        try:
+            return urllib.request.urlopen(
+                _req(u, data=gzip.compress(body), ctype=CT, cencoding="gzip"),
+                timeout=600)
+        except urllib.error.HTTPError:
+            pass   # server rejected gzip encoding -> retry uncompressed (best effort)
+    return urllib.request.urlopen(_req(u, data=body, ctype=CT), timeout=600)
 
 # ---- v2 commands -------------------------------------------------------------
 def ls_refs(url, objfmt):
