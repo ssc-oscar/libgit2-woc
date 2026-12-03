@@ -19,11 +19,25 @@ into WoC):
 - **(A) per-residue crawl** — `fetchExo.sh` = `doOtrVerFetch.sh` + `runExo.sh`
 - **(B) kept large mirrors** — `runExoMirror.sh` (Mozilla, Chromium-Gerrit; hg+git)
 
+For a **one-off / targeted grab of specific commits (and their trees) between version
+cuts** — e.g. missing landed/PR commits, CVE-flagged commits — do NOT clone whole repos or
+wait for the cut: fetch by commit-SHA on a da host and `convgen`-fold into the current
+collecting gen. See **[`TARGETED_GRAB.md`](TARGETED_GRAB.md)** (generalizes the CVE tree
+backfill). Commit *records only* (no file diffs) ride the RT lane (da4), no gen fold.
+
+> **Host / portability doctrine.** Extraction is the **inherently heavy** tier — it
+> carries all of libgit2 (clone/partial-fetch + raw object grab) — so it is isolated
+> by dependency weight on the **clone/exo fleet (clone0, Jetstream2…)**, deliberately
+> *not* small-VM-portable (that property belongs upstream to `gather_new`). da5 is
+> touched only as the dedup oracle (`hasObj`/binary-fuse filters) and the dumps land
+> on da8; the downstream analytics tier is isaac SLURM. See
+> `~/lookup/PIPELINE_END2END.md` for the full host doctrine.
+
 ## Upstream inputs (read-only)
 
 | Data | What |
 |------|------|
-| **WoC P2tips** (de-forked) | `p2tipsFull.V2604.N.s` — pigz, `project;commit`, project-sharded by `sHash` (32 shards), `LC_ALL=C` sorted. The commit tips WoC already has per project. |
+| **WoC P2tips** (de-forked) | `p2tipsFull.V2604.N.s` — pigz, `project;commit`, project-sharded by `sHash` (32 shards), `LC_ALL=C` sorted. The commit tips WoC already has per project. **Cross-version:** this is the **previous** analytics watermark's output (the most recent completed `pVER`), used as `--haves`. It must match the watermark the da5 object DB was loaded to — the same `pVER` that `hasObj`/`hasObjBF` dedup against (§ WoC dedup) — or the grab over-fetches / under-dedups. See `~/lookup/PIPELINE_END2END.md` §"three feedback loops". |
 | **Project lists** | `list<DT>.<ver>.<k>` — one per residue `k`, entries like `gh:Owner/Repo`. Produced upstream by [`ssc-oscar/gather_new`](https://github.com/ssc-oscar/gather_new) (see below). |
 | **WoC object DB (da5)** | queried via `cleanBlb.perl \| hasObj.perl` — "does WoC already have this sha?" |
 
