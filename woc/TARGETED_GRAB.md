@@ -1,5 +1,11 @@
 # Targeted / one-off grabs — add specific commits (and their trees) to gen between version cuts
 
+> **DRAFT — isaac's synthesis, pending clone0/da5 confirmation of the authoritative "objects-live-
+> sooner" fold procedure** (see `coord/isaac/ASK-clone0-oneoff-gen-golive.md`). Do NOT treat the
+> gen-fold mechanics (phase 3 below) as sanctioned until clone0 confirms the serialization/queue with
+> the live append driver. The fetch (phases 1–2) and reader side are established; the live-gen fold is
+> what must follow clone0's standard, not an invented path.
+
 How to pull a **known set of commits** into the WoC object store **now**, without waiting for the
 next version cut and without `clone --mirror`-ing whole repos. This generalizes the **CVE tree
 backfill** (`cveTreeExtract.sh`, see `coord/clone0/ASK-da5-cve-git-tree-backfill.md`), which already
