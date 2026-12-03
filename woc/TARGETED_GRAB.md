@@ -118,6 +118,17 @@ WoC convention); the blob-backfill olist = `repo;type;sha;path`. (3) land at `da
 commit-tree fetches are fine on the da-host path; shard by repo, resumable (`.done`/`.dead`), throttle to
 the per-PAT 5000/hr token budget.
 
+**Scaling note — by-sha fetch MUST chunk per repo.** `cveTreeExtract` puts all of a repo's shas on one
+`git fetch origin $shas` line and feeds whole `by_repo` lines to `xargs -I{}`. For a repo with many
+worklist shas this overflows **twice**: the fetch arg line past ARG_MAX (~50k shas), and — worse —
+`xargs -I{}` "argument line too long" (~3k shas) which **aborts the entire xargs batch**, silently
+skipping every remaining repo (symptom: `done+dead << repos`). For any worklist where a repo can carry
+thousands of shas (re-diff sets, commit-bombs — e.g. AIDev `hyperspaceai_agi` = 1.2M shas = 88% of one
+list), the rtOnDemand runner must **chunk** each repo's shas (`split -l 2000-4000`, fetch each chunk
+`--depth=2 --filter=blob:none` into one accumulating bare repo) and **dispatch repo NAMES only** to xargs
+(worker reads shas from a per-repo file). Route giant repos through the same chunked by-sha path, NOT a
+full clone — `reachable-SHA-in-want` fetches non-tip worklist commits a `heads+tags` clone would miss.
+
 ## Invariants / cautions
 - **Append to the CURRENT collecting gen only.** Never fold into the frozen base or a frozen gen
   (offsets above would shift). `LAYERED_STORE.md` is authoritative on the gen lifecycle.
