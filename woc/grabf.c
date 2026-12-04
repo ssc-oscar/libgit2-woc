@@ -2,10 +2,12 @@
 #include <stdio.h>
 #include "common.h"
 
+static int grab_binary = 0;   /* GRAB_BINARY=1 in env -> also emit binary blobs (default: text-only) */
+
 static void print_blob (const git_blob *blob, char *rname, char * hex, char * fname)
 {
   //fprintf (stderr, "%s;%s;%d\n", oidstr, f, isBin);
-  if (!git_blob_is_binary (blob)){
+  if (grab_binary || !git_blob_is_binary (blob)){
     size_t bsize = git_blob_rawsize(blob);
     printf ("%s;%s;%s;%ld\n", hex, rname, fname, bsize);
     fwrite (git_blob_rawcontent(blob), bsize, 1, stdout);
@@ -19,6 +21,7 @@ int main(int argc, char *argv[])
   git_object *obj = NULL;
 
   git_libgit2_init();
+  grab_binary = (getenv("GRAB_BINARY") != NULL);
   if (check_lg2 (git_repository_open_bare(&repo, argv[1]),
               "Could not open repository", NULL) != 0)
     exit (-1);
