@@ -4321,7 +4321,6 @@ cfyj00_hermes-agent;ghafork;2026-06-29;fork of GHA-declared offender family (con
 cg-ma_hermes-agent;ghafork;2026-06-29;fork of GHA-declared offender family (connected-component propagation, 6.96M megacluster excluded)
 cgarcia768_malicious-packages;ghafork;2026-06-29;fork of GHA-declared offender family (connected-component propagation, 6.96M megacluster excluded)
 cgb-workflow_zeebe;ghafork;2026-06-29;fork of GHA-declared offender family (connected-component propagation, 6.96M megacluster excluded)
-cgeo_cgeo;botstream;excluded 2026-12-04;cgeo-ci-bot 100% (6932/6932) CI release/translation stream -- log not development (isaac)
 cgero-msft_azure-ai-docs;ghafork;2026-06-29;fork of GHA-declared offender family (connected-component propagation, 6.96M megacluster excluded)
 cglcrh_hermes-agent;ghafork;2026-06-29;fork of GHA-declared offender family (connected-component propagation, 6.96M megacluster excluded)
 cgoodfred_community-operators-prod;ghafork;2026-06-29;fork of GHA-declared offender family (connected-component propagation, 6.96M megacluster excluded)
@@ -15028,7 +15027,6 @@ microdent_appstore-discounts;ghafork;2026-06-29;fork of GHA-declared offender fa
 microqqq_hermes-agent;ghafork;2026-06-29;fork of GHA-declared offender family (connected-component propagation, 6.96M megacluster excluded)
 microrobotprogrammer_proxy-list;ghafork;2026-06-29;fork of GHA-declared offender family (connected-component propagation, 6.96M megacluster excluded)
 microsoft_containerregistry;p2cbomb;2026-07-11;COMMIT-BOMB qualified by V2604 P2c/P2b ratio=310 commits=31919 blobs=103 [analysis-qualified, NOT deOffend grab-measured]
-microsoft_winget-pkgs;botstream;excluded 2026-12-04;wingetbot 96% (8661/8979) automated manifest submissions -- not development (isaac)
 microsoftdocs_azure-ai-docs;0.3GB;excluded 2026-06-27;## Microsoft Open Source Code of Conduct This project has adopted the [Microsoft Open Source Code of Conduct](https://opensource.microsoft.com/codeofconduct/). For more information see the [Code of Conduct FAQ](https://opensource.microsoft.com/codeofconduct/faq/) or contact [opencode@microsoft.com](
 microsoftdocs_learn;2.7GB;excluded 2026-06-27;# Repository Not Currently Accepting Public Contributions This repository contains the modules and learning paths for Microsoft Cloud. The repository is publicly available for **Instructor Led Training** purposes, and we encourage you to continue exploring the project. However, we do not accept publ
 microsoftlove_hermes-agent;ghafork;2026-06-29;fork of GHA-declared offender family (connected-component propagation, 6.96M megacluster excluded)
